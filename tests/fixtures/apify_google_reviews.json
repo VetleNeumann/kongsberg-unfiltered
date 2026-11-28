@@ -39,6 +39,7 @@
     "stars": 2,
     "text": "",
     "reviewDetailedRating": { "Mat": 3, "Service": 4, "Stemning": 2, "Bogus": "x" },
+    "reviewContext": { "Måltidstype": "Lunsj", "Pris per person": "200–300\u00a0kr", "Tom": "", "Tall": 3 },
     "publishedAtDate": "2025-05-01T12:00:00.000Z",
     "responseFromOwnerText": "Takk for at du tok deg tid til å ikke skrive noe.",
     "responseFromOwnerDate": "2025-05-02T08:00:00.000Z"

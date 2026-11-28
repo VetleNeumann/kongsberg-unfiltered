@@ -123,6 +123,7 @@ class Interaction(Base):
     reviewer_photo_url: Mapped[str | None] = mapped_column(String(2000))
     rating: Mapped[int | None] = mapped_column(Integer, index=True)
     detailed_rating: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
+    review_context: Mapped[dict[str, str]] = mapped_column(JSON, default=dict)
     review_text: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
     reply_text: Mapped[str] = mapped_column(Text)

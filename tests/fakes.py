@@ -65,6 +65,7 @@ def review(
     text: str = "Elendig.",
     published_at: datetime | None = None,
     detailed_rating: dict[str, int] | None = None,
+    review_context: dict[str, str] | None = None,
 ) -> ReviewRecord:
     return ReviewRecord(
         platform="google",
@@ -74,6 +75,7 @@ def review(
         reviewer_url=f"https://maps.example/contrib/{review_id}",
         reviewer_photo_url=f"https://images.example/reviewer/{review_id}.jpg",
         detailed_rating=detailed_rating or {},
+        review_context=review_context or {},
         rating=rating,
         text=text,
         published_at=published_at or datetime(2025, 1, 1, 12, 0),

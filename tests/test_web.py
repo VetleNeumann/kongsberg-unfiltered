@@ -232,3 +232,32 @@ def test_reviewer_photo_hidden_with_names(make_client: ClientFactory, seeded: Cu
     page = make_client(show_reviewer_names=False).get("/").text
 
     assert "images.example/reviewer" not in page
+
+
+def test_card_shows_review_context(make_client: ClientFactory, session: Session) -> None:
+    seed(
+        session,
+        FakeSource(
+            listings={"kongsberg": [listing("p1", "Taj")]},
+            reviews={
+                "p1": [
+                    review(
+                        "p1",
+                        "r1",
+                        review_context={
+                            "Måltidstype": "Lunsj",
+                            "Spesielle kostholdsbehov": "Dårlig service.",
+                        },
+                    )
+                ]
+            },
+        ),
+    )
+    gem_first(Curation(session))
+
+    page = make_client().get("/").text
+
+    assert "Måltidstype" in page
+    assert "Lunsj" in page
+    assert "Spesielle kostholdsbehov" in page
+    assert "Dårlig service." in page

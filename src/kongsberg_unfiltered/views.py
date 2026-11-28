@@ -39,6 +39,7 @@ def to_view(interaction: Interaction) -> InteractionView:
         reviewer_url=interaction.reviewer_url,
         reviewer_photo_url=interaction.reviewer_photo_url,
         detailed_rating=dict(interaction.detailed_rating or {}),
+        review_context=dict(interaction.review_context or {}),
         review_text=interaction.review_text,
         reviewed_at=interaction.reviewed_at,
         reply_text=interaction.reply_text,

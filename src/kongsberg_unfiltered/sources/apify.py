@@ -72,6 +72,17 @@ def _sub_ratings(value: Any) -> dict[str, int]:
     return ratings
 
 
+def _context(value: Any) -> dict[str, str]:
+    if not isinstance(value, Mapping):
+        return {}
+    context: dict[str, str] = {}
+    for key, raw in value.items():  # pyright: ignore[reportUnknownVariableType]
+        text = _text(raw)
+        if isinstance(key, str) and text is not None:
+            context[key] = text
+    return context
+
+
 def parse_review(item: Mapping[str, Any]) -> ReviewRecord | None:
     """Normalise one item from `compass/google-maps-reviews-scraper`.
 
@@ -91,6 +102,7 @@ def parse_review(item: Mapping[str, Any]) -> ReviewRecord | None:
         reviewer_photo_url=_str(item.get("reviewerPhotoUrl")),
         rating=_int(item.get("stars")),
         detailed_rating=_sub_ratings(item.get("reviewDetailedRating")),
+        review_context=_context(item.get("reviewContext")),
         text=_text(item.get("text")),
         published_at=_datetime(item.get("publishedAtDate")),
         owner_reply_text=_text(item.get("responseFromOwnerText")),

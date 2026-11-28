@@ -180,6 +180,7 @@ class Ingest:
         existing.reviewer_photo_url = record.reviewer_photo_url
         existing.rating = record.rating
         existing.detailed_rating = dict(record.detailed_rating)
+        existing.review_context = dict(record.review_context)
         existing.review_text = record.text
         existing.reviewed_at = record.published_at
         existing.reply_text = record.owner_reply_text
