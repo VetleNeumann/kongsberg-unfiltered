@@ -2,7 +2,7 @@
 
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Annotated
+from typing import Annotated, NoReturn
 
 import typer
 from sqlalchemy.orm import Session
@@ -11,7 +11,7 @@ from kongsberg_unfiltered import db
 from kongsberg_unfiltered.areas import Area, load_area_config
 from kongsberg_unfiltered.config import Settings
 from kongsberg_unfiltered.ingest import Ingest
-from kongsberg_unfiltered.sources.base import ReviewSource
+from kongsberg_unfiltered.sources.base import ReviewSource, SourceError
 
 app = typer.Typer(no_args_is_help=True, help="Kongsberg Unfiltered: gather, curate, browse.")
 db_app = typer.Typer(no_args_is_help=True, help="Database management.")
@@ -47,6 +47,11 @@ def _source(settings: Settings) -> ReviewSource:
 
     client = ApifyClient(settings.apify_token.get_secret_value())
     return ApifySource(client, max_charge_usd=settings.max_charge_usd)
+
+
+def _fail(message: str) -> NoReturn:
+    typer.secho(message, fg=typer.colors.RED, err=True)
+    raise typer.Exit(1)
 
 
 def _confirm_cost(
@@ -105,7 +110,10 @@ def discover(
     with Session(engine) as session:
         ingest = Ingest(session, source)
         for each in chosen:
-            result = ingest.discover(each, terms, max_per_term)
+            try:
+                result = ingest.discover(each, terms, max_per_term)
+            except SourceError as error:
+                _fail(f"{each.name}: {error}")
             typer.echo(f"{each.name}: {result.new_listings} new, {result.known_listings} known")
 
 
@@ -135,7 +143,10 @@ def reviews(
             settings,
             yes,
         )
-        result = ingest.fetch_reviews(chosen, full=full, now=datetime.now(UTC))
+        try:
+            result = ingest.fetch_reviews(chosen, full=full, now=datetime.now(UTC))
+        except SourceError as error:
+            _fail(str(error))
         typer.echo(
             f"{result.new_interactions} new, {result.updated_interactions} updated, "
             f"{result.gone_interactions} gone Interactions."
