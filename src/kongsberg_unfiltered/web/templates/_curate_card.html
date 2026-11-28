@@ -1,0 +1,18 @@
+{% from "_interaction.html" import interaction_body %}
+<article class="card curate-card verdict-{{ interaction.verdict }}" data-id="{{ interaction.id }}" tabindex="-1">
+  {{ interaction_body(interaction) }}
+  <div class="curate-actions">
+    {% for v, label, key in [("gem", "Perle", "g"), ("maybe", "Kanskje", "m"), ("rejected", "Avvis", "r"), ("unreviewed", "Ubehandlet", "u")] %}
+      <button type="button" data-verdict="{{ v }}" class="{% if interaction.verdict == v %}active{% endif %}"
+              hx-post="/kurater/{{ interaction.id }}/verdict" hx-vals='{{ {"verdict": v} | tojson }}'
+              hx-target="closest .curate-card" hx-swap="outerHTML">{{ label }} <kbd>{{ key }}</kbd></button>
+    {% endfor %}
+    <form class="tag-form" hx-post="/kurater/{{ interaction.id }}/tags" hx-target="closest .curate-card" hx-swap="outerHTML">
+      <input name="tag" list="known-tags" placeholder="tagg (t)" autocomplete="off" aria-label="Legg til tagg">
+    </form>
+    {% for tag in interaction.tags %}
+      <button type="button" class="tag removable" hx-post="/kurater/{{ interaction.id }}/tags/fjern" hx-vals='{{ {"tag": tag} | tojson }}'
+              hx-target="closest .curate-card" hx-swap="outerHTML" title="Fjern tagg">{{ tag }} ×</button>
+    {% endfor %}
+  </div>
+</article>

@@ -1,0 +1,19 @@
+[
+  {
+    "placeId": "ChIJ-kongsberg-pizza",
+    "title": "Pizzeria Sølvverket",
+    "categoryName": "Pizzarestaurant",
+    "categories": ["Pizzarestaurant", "Restaurant"],
+    "address": "Storgata 1, 3611 Kongsberg",
+    "city": "Kongsberg",
+    "location": { "lat": 59.6689, "lng": 9.6502 },
+    "totalScore": 3.9,
+    "reviewsCount": 412,
+    "url": "https://www.google.com/maps/place/?q=place_id:ChIJ-kongsberg-pizza",
+    "permanentlyClosed": false
+  },
+  {
+    "title": "Mystery place without id",
+    "categoryName": "Bar"
+  }
+]

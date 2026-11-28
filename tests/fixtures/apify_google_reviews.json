@@ -1,0 +1,51 @@
+[
+  {
+    "placeId": "ChIJ-kongsberg-pizza",
+    "title": "Pizzeria Sølvverket",
+    "reviewId": "rev-001",
+    "reviewerId": "1001",
+    "reviewerUrl": "https://www.google.com/maps/contrib/1001",
+    "name": "Kari Nordmann",
+    "stars": 1,
+    "text": "Pizzaen var kald og servitøren himlet med øynene.",
+    "textTranslated": "The pizza was cold and the waiter rolled his eyes.",
+    "originalLanguage": "no",
+    "publishedAtDate": "2025-03-14T18:22:05.000Z",
+    "responseFromOwnerText": "  Kjære Kari, øynene hans er sånn fra naturen. Pizzaen var varm da den forlot ovnen.  ",
+    "responseFromOwnerDate": "2025-03-15T09:01:00.000Z",
+    "reviewUrl": "https://www.google.com/maps/reviews/data=rev-001"
+  },
+  {
+    "placeId": "ChIJ-kongsberg-pizza",
+    "title": "Pizzeria Sølvverket",
+    "reviewId": "rev-002",
+    "reviewerId": "1002",
+    "reviewerUrl": "https://www.google.com/maps/contrib/1002",
+    "name": "Ola Hansen",
+    "stars": 5,
+    "text": "Best i byen!",
+    "textTranslated": "Best in town!",
+    "publishedAtDate": "2025-04-01T12:00:00.000Z",
+    "responseFromOwnerText": null,
+    "responseFromOwnerDate": null,
+    "reviewUrl": "https://www.google.com/maps/reviews/data=rev-002"
+  },
+  {
+    "placeId": "ChIJ-kongsberg-pizza",
+    "title": "Pizzeria Sølvverket",
+    "reviewId": "rev-003",
+    "name": "Anonym",
+    "stars": 2,
+    "text": null,
+    "publishedAtDate": "2025-05-01T12:00:00.000Z",
+    "responseFromOwnerText": "Takk for at du tok deg tid til å ikke skrive noe.",
+    "responseFromOwnerDate": "2025-05-02T08:00:00.000Z"
+  },
+  {
+    "placeId": "ChIJ-kongsberg-pizza",
+    "title": "Pizzeria Sølvverket",
+    "name": "No id",
+    "stars": 3,
+    "text": "Missing reviewId, must be skipped."
+  }
+]

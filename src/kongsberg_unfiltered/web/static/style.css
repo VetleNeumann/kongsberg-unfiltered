@@ -1,0 +1,100 @@
+:root {
+  --bg: #f6f4ef;
+  --surface: #ffffff;
+  --text: #1d1d1b;
+  --dim: #6b6a65;
+  --accent: #b4442c;
+  --reply: #eef3f8;
+  --border: #e2ded4;
+  --gem: #2f7d4f;
+  --maybe: #b8860b;
+  --rejected: #9a9a9a;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161614;
+    --surface: #201f1c;
+    --text: #ecebe6;
+    --dim: #a09e96;
+    --accent: #e0745a;
+    --reply: #1f2833;
+    --border: #34322d;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a { color: var(--accent); }
+
+main { max-width: 46rem; margin: 0 auto; padding: 1rem; }
+
+.site-header {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem;
+  max-width: 46rem; margin: 0 auto; padding: 1.25rem 1rem .5rem;
+}
+.brand { font-weight: 800; font-size: 1.4rem; text-decoration: none; color: var(--text); letter-spacing: -.02em; }
+.brand span { color: var(--accent); }
+.site-header nav a { margin-left: 1rem; text-decoration: none; font-weight: 600; }
+.site-footer { max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: var(--dim); font-size: .85rem; }
+
+.dim { color: var(--dim); }
+.center { text-align: center; }
+.empty { color: var(--dim); text-align: center; padding: 3rem 0; }
+
+.filters { display: flex; gap: 1rem; margin-bottom: 1rem; }
+.filters label { display: flex; flex-direction: column; font-size: .8rem; color: var(--dim); }
+select, input, button {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: .4rem; padding: .3rem .5rem;
+}
+
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: .75rem;
+  padding: 1rem 1.25rem; margin-bottom: 1rem;
+}
+.meta { display: flex; flex-wrap: wrap; gap: .5rem; align-items: baseline; margin-bottom: .5rem; }
+.business { font-weight: 700; text-decoration: none; color: var(--text); }
+.meta .dim { font-size: .85rem; }
+
+blockquote { margin: .5rem 0; padding: .6rem .9rem; border-radius: .5rem; }
+blockquote p { margin: .3rem 0 0; white-space: pre-line; }
+.review { border-left: 3px solid var(--border); }
+.reply { background: var(--reply); border-left: 3px solid var(--accent); }
+.byline { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; flex-wrap: wrap; }
+.stars { color: #d4a017; letter-spacing: .05em; }
+
+.footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; font-size: .85rem; }
+.tag {
+  display: inline-block; margin-right: .3rem; padding: .05rem .5rem; border-radius: 999px;
+  background: var(--bg); border: 1px solid var(--border); font-size: .8rem;
+}
+.pager { display: flex; justify-content: space-between; margin: 1.5rem 0; }
+.button { display: inline-block; padding: .5rem 1rem; border-radius: .5rem; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; }
+.business-header h1 { margin: .5rem 0 0; }
+
+/* Curate mode */
+.verdict-tabs { display: flex; gap: .25rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.verdict-tabs a { padding: .35rem .75rem; border-radius: .5rem; text-decoration: none; color: var(--text); }
+.verdict-tabs a.active { background: var(--surface); border: 1px solid var(--border); font-weight: 700; }
+.count { color: var(--dim); font-size: .85rem; }
+.keys { font-size: .85rem; }
+kbd { font: .75rem ui-monospace, monospace; border: 1px solid var(--border); border-radius: .25rem; padding: 0 .3rem; }
+.curate-card { border-left-width: 6px; transition: box-shadow .15s; }
+.curate-card.focused { box-shadow: 0 0 0 3px var(--accent); }
+.verdict-gem { border-left-color: var(--gem); }
+.verdict-maybe { border-left-color: var(--maybe); }
+.verdict-rejected { border-left-color: var(--rejected); opacity: .7; }
+.curate-actions { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin-top: .75rem; }
+.curate-actions button { cursor: pointer; }
+.curate-actions button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tag-form input { width: 9rem; }
+.removable { cursor: pointer; }

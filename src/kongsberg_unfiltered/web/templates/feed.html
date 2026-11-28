@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_interaction.html" import interaction_body %}
+{% block content %}
+<form class="filters" method="get" action="/">
+  <label>Kategori
+    <select name="category" onchange="this.form.submit()">
+      <option value="">Alle</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Stjerner
+    <select name="rating" onchange="this.form.submit()">
+      <option value="">Alle</option>
+      {% for r in range(1, 6) %}<option value="{{ r }}" {% if r == rating %}selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+  </label>
+  <noscript><button type="submit">Filtrer</button></noscript>
+</form>
+
+{% for i in interactions %}
+  <article class="card">{{ interaction_body(i) }}</article>
+{% else %}
+  <p class="empty">Ingen perler her ennå.</p>
+{% endfor %}
+
+<nav class="pager">
+  {% if page > 1 %}<a href="?{{ {'category': category or '', 'rating': rating or '', 'page': page - 1} | urlencode }}">← Nyere</a>{% endif %}
+  {% if has_next %}<a href="?{{ {'category': category or '', 'rating': rating or '', 'page': page + 1} | urlencode }}">Eldre →</a>{% endif %}
+</nav>
+{% endblock %}

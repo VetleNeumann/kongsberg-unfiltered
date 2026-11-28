@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Kurater · Kongsberg Unfiltered{% endblock %}
+{% block head %}<script src="/static/curate.js" defer></script>{% endblock %}
+{% block content %}
+<nav class="verdict-tabs">
+  {% for v, label in [("unreviewed", "Ubehandlet"), ("maybe", "Kanskje"), ("gem", "Perler"), ("rejected", "Avvist")] %}
+    <a href="/kurater?verdict={{ v }}" class="{% if verdict == v %}active{% endif %}">{{ label }} <span class="count">{{ counts[v] }}</span></a>
+  {% endfor %}
+</nav>
+<p class="dim keys"><kbd>j</kbd>/<kbd>k</kbd> neste/forrige · <kbd>g</kbd> perle · <kbd>m</kbd> kanskje · <kbd>r</kbd> avvis · <kbd>u</kbd> ubehandlet · <kbd>t</kbd> tagg</p>
+<datalist id="known-tags">{% for tag in known_tags %}<option value="{{ tag }}">{% endfor %}</datalist>
+<div id="queue">
+  {% for interaction in interactions %}
+    {% include "_curate_card.html" %}
+  {% else %}
+    <p class="empty">Køen er tom.</p>
+  {% endfor %}
+</div>
+{% endblock %}

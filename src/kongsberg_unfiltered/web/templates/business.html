@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_interaction.html" import interaction_body %}
+{% block title %}{{ business.name }} · Kongsberg Unfiltered{% endblock %}
+{% block content %}
+<section class="business-header">
+  <h1>{{ business.name }}</h1>
+  <p class="dim">{{ business.category }} · {{ business.area_name }}{% if business.address %} · {{ business.address }}{% endif %}</p>
+  <p>{% for platform, url in business.listing_urls.items() %}<a href="{{ url }}" rel="noopener noreferrer nofollow">{{ platform }} ↗</a> {% endfor %}</p>
+</section>
+{% for i in interactions %}
+  <article class="card">{{ interaction_body(i) }}</article>
+{% else %}
+  <p class="empty">Ingen perler fra dette stedet ennå.</p>
+{% endfor %}
+{% endblock %}

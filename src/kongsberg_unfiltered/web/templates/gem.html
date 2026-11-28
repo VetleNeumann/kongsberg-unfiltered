@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% from "_interaction.html" import interaction_body %}
+{% block title %}{{ interaction.business_name }} · Kongsberg Unfiltered{% endblock %}
+{% block content %}
+<article class="card">{{ interaction_body(interaction) }}</article>
+<p class="center"><a class="button" href="/tilfeldig">En til! 🎲</a></p>
+{% endblock %}

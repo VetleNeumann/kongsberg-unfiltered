@@ -1,0 +1,65 @@
+"""The ReviewSource port: what ingest needs from any scrape provider."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Protocol
+
+
+@dataclass(frozen=True)
+class AreaQuery:
+    """Where to look for Businesses: an Area as a provider understands it."""
+
+    slug: str
+    location_query: str
+
+
+@dataclass(frozen=True)
+class ListingRecord:
+    """A Listing as reported by a Platform, before it is stored."""
+
+    platform: str
+    external_id: str
+    name: str
+    platform_category: str | None = None
+    address: str | None = None
+    latitude: float | None = None
+    longitude: float | None = None
+    url: str | None = None
+    review_count: int | None = None
+    raw: Mapping[str, Any] = field(default_factory=dict[str, Any])
+
+
+@dataclass(frozen=True)
+class ReviewRecord:
+    """A Review (and its Owner Reply, if any) as reported by a Platform."""
+
+    platform: str
+    listing_external_id: str
+    external_id: str
+    reviewer_name: str | None = None
+    reviewer_url: str | None = None
+    rating: int | None = None
+    text: str | None = None
+    published_at: datetime | None = None
+    owner_reply_text: str | None = None
+    owner_reply_at: datetime | None = None
+    url: str | None = None
+    raw: Mapping[str, Any] = field(default_factory=dict[str, Any])
+
+
+class ReviewSource(Protocol):
+    """A provider that can find Listings in an Area and fetch their Reviews."""
+
+    @property
+    def platform(self) -> str: ...
+
+    def discover(
+        self, area: AreaQuery, terms: Sequence[str], max_per_term: int
+    ) -> list[ListingRecord]: ...
+
+    def fetch_reviews(
+        self, listing_external_ids: Sequence[str], since: datetime | None
+    ) -> list[ReviewRecord]: ...

@@ -1,0 +1,42 @@
+# Normalise line endings: text files are stored with LF in the repository.
+* text=auto eol=lf
+
+# Source and config
+*.py      text diff=python
+*.pyi     text diff=python
+*.toml    text
+*.yaml    text
+*.yml     text
+*.json    text
+*.jsonl   text
+*.md      text diff=markdown
+*.html    text diff=html
+*.css     text diff=css
+*.js      text
+*.ini     text
+*.cfg     text
+*.sql     text
+*.geojson text
+
+# Windows scripts keep CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary: never diff or merge as text
+*.db      binary
+*.sqlite  binary
+*.sqlite3 binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.webp    binary
+*.ico     binary
+*.woff    binary
+*.woff2   binary
+
+# Lockfiles: generated, collapse in diffs
+uv.lock linguist-generated=true -diff
+# Vendored: keep byte-identical to upstream
+src/kongsberg_unfiltered/web/static/htmx.min.js linguist-vendored=true -diff

@@ -1,0 +1,48 @@
+"""Domain vocabulary shared by services and the web layer. See GLOSSARY.md."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from enum import StrEnum
+
+
+class Verdict(StrEnum):
+    """The outcome of Curation for one Interaction."""
+
+    UNREVIEWED = "unreviewed"
+    GEM = "gem"
+    MAYBE = "maybe"
+    REJECTED = "rejected"
+
+
+@dataclass(frozen=True)
+class InteractionView:
+    """A read-only view of one Interaction with its Business context."""
+
+    id: int
+    business_id: int
+    business_name: str
+    category: str
+    area_name: str
+    platform: str
+    rating: int | None
+    reviewer_name: str | None
+    reviewer_url: str | None
+    review_text: str | None
+    reviewed_at: datetime | None
+    reply_text: str
+    replied_at: datetime | None
+    url: str | None
+    verdict: Verdict
+    tags: list[str]
+
+
+@dataclass(frozen=True)
+class BusinessView:
+    id: int
+    name: str
+    category: str
+    area_name: str
+    address: str | None
+    listing_urls: dict[str, str]

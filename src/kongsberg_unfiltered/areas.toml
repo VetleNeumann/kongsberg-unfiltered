@@ -1,0 +1,58 @@
+# Areas searched for Businesses, and the search terms used to discover them.
+#
+# Order matters: when two Areas overlap (Vestfossen lies inside Øvre Eiker), a Business keeps the
+# first Area that found it, so list the more specific Area first.
+#
+# location_query is resolved by the scrape provider to an OpenStreetMap boundary polygon.
+
+default_terms = ["restaurant", "kafé", "bar", "pizza", "gatekjøkken", "bakeri"]
+
+[[area]]
+slug = "vestfossen"
+name = "Vestfossen"
+location_query = "Vestfossen, Norway"
+
+[[area]]
+slug = "kongsberg"
+name = "Kongsberg"
+location_query = "Kongsberg kommune, Norway"
+
+[[area]]
+slug = "flesberg"
+name = "Flesberg"
+location_query = "Flesberg kommune, Norway"
+
+[[area]]
+slug = "ovre-eiker"
+name = "Øvre Eiker"
+location_query = "Øvre Eiker kommune, Norway"
+
+[[area]]
+slug = "holmestrand"
+name = "Holmestrand"
+location_query = "Holmestrand kommune, Norway"
+
+[[area]]
+slug = "notodden"
+name = "Notodden"
+location_query = "Notodden kommune, Norway"
+
+[[area]]
+slug = "midt-telemark"
+name = "Midt-Telemark"
+location_query = "Midt-Telemark kommune, Norway"
+
+[[area]]
+slug = "siljan"
+name = "Siljan"
+location_query = "Siljan kommune, Norway"
+
+[[area]]
+slug = "larvik"
+name = "Larvik"
+location_query = "Larvik kommune, Norway"
+
+[[area]]
+slug = "skien"
+name = "Skien"
+location_query = "Skien kommune, Norway"

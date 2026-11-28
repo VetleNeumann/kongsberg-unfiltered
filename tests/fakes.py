@@ -1,0 +1,83 @@
+"""Test doubles at the provider boundary."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from datetime import datetime
+from typing import TYPE_CHECKING
+
+from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewRecord
+
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
+
+
+@dataclass
+class FakeSource:
+    """In-memory ReviewSource. Listings per area slug; reviews per listing id."""
+
+    listings: dict[str, list[ListingRecord]] = field(default_factory=dict[str, list[ListingRecord]])
+    reviews: dict[str, list[ReviewRecord]] = field(default_factory=dict[str, list[ReviewRecord]])
+    review_calls: list[tuple[tuple[str, ...], datetime | None]] = field(
+        default_factory=list[tuple[tuple[str, ...], datetime | None]]
+    )
+    platform: str = "google"
+
+    def discover(
+        self, area: AreaQuery, terms: Sequence[str], max_per_term: int
+    ) -> list[ListingRecord]:
+        return list(self.listings.get(area.slug, []))
+
+    def fetch_reviews(
+        self, listing_external_ids: Sequence[str], since: datetime | None
+    ) -> list[ReviewRecord]:
+        self.review_calls.append((tuple(listing_external_ids), since))
+        return [r for lid in listing_external_ids for r in self.reviews.get(lid, [])]
+
+
+def listing(external_id: str, name: str, category: str | None = "Restaurant") -> ListingRecord:
+    return ListingRecord(
+        platform="google",
+        external_id=external_id,
+        name=name,
+        platform_category=category,
+        url=f"https://maps.example/{external_id}",
+        review_count=10,
+    )
+
+
+def review(
+    listing_id: str,
+    review_id: str,
+    *,
+    reply: str | None = "Takk for besøket!",
+    rating: int = 1,
+    text: str = "Elendig.",
+    published_at: datetime | None = None,
+) -> ReviewRecord:
+    return ReviewRecord(
+        platform="google",
+        listing_external_id=listing_id,
+        external_id=review_id,
+        reviewer_name=f"Reviewer {review_id}",
+        reviewer_url=f"https://maps.example/contrib/{review_id}",
+        rating=rating,
+        text=text,
+        published_at=published_at or datetime(2025, 1, 1, 12, 0),
+        owner_reply_text=reply,
+        owner_reply_at=None if reply is None else datetime(2025, 1, 2, 12, 0),
+        url=f"https://maps.example/review/{review_id}",
+    )
+
+
+def seed(session: Session, source: FakeSource, now: datetime | None = None) -> None:
+    """Ingest everything in `source` (areas named by their slug) through the public interface."""
+    from kongsberg_unfiltered.areas import Area
+    from kongsberg_unfiltered.ingest import Ingest
+
+    ingest = Ingest(session, source)
+    areas = [Area(slug=s, name=s.title(), location_query=s) for s in source.listings]
+    for area in areas:
+        ingest.discover(area, terms=["x"], max_per_term=50)
+    ingest.fetch_reviews(areas, full=False, now=now or datetime(2026, 11, 28, 10, 0))
