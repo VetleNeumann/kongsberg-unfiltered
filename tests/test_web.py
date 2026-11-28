@@ -172,3 +172,63 @@ def test_malformed_rating_filter_is_ignored(make_client: ClientFactory, seeded: 
 
     assert page.status_code == 200
     assert "Kald pizza." in page.text
+
+
+def test_card_shows_business_image_and_names_the_replier(
+    make_client: ClientFactory, seeded: Curation
+) -> None:
+    gem_first(seeded)
+
+    page = make_client().get("/").text
+
+    assert 'src="https://images.example/p1.jpg"' in page
+    assert "Svar fra Pizzeria Sølvverket" in page
+
+
+def test_multiline_reply_keeps_its_line_breaks(
+    make_client: ClientFactory, session: Session
+) -> None:
+    seed(
+        session,
+        FakeSource(
+            listings={"kongsberg": [listing("p1", "Kro")]},
+            reviews={"p1": [review("p1", "r1", reply="Hei!\n\nTakk.")]},
+        ),
+    )
+    curation = Curation(session)
+    gem_first(curation)
+
+    page = make_client().get("/").text
+
+    assert "Hei!\n\nTakk." in page
+    assert "&lt;br&gt;" not in page
+
+
+def test_card_shows_reviewer_photo_and_sub_ratings(
+    make_client: ClientFactory, session: Session
+) -> None:
+    seed(
+        session,
+        FakeSource(
+            listings={"kongsberg": [listing("p1", "Garden")]},
+            reviews={
+                "p1": [review("p1", "r1", text="", detailed_rating={"Mat": 3, "Stemning": 2})]
+            },
+        ),
+    )
+    gem_first(Curation(session))
+
+    page = make_client().get("/").text
+
+    assert 'src="https://images.example/reviewer/r1.jpg"' in page
+    assert "Mat: 3" in page
+    assert "Stemning: 2" in page
+    assert "ingen tekst" not in page
+
+
+def test_reviewer_photo_hidden_with_names(make_client: ClientFactory, seeded: Curation) -> None:
+    gem_first(seeded)
+
+    page = make_client(show_reviewer_names=False).get("/").text
+
+    assert "images.example/reviewer" not in page

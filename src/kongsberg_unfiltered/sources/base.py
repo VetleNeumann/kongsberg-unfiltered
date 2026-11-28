@@ -36,6 +36,7 @@ class ListingRecord:
     longitude: float | None = None
     url: str | None = None
     review_count: int | None = None
+    image_url: str | None = None
     raw: Mapping[str, Any] = field(default_factory=dict[str, Any])
 
 
@@ -48,7 +49,10 @@ class ReviewRecord:
     external_id: str
     reviewer_name: str | None = None
     reviewer_url: str | None = None
+    reviewer_photo_url: str | None = None
     rating: int | None = None
+    # Sub-ratings some Platforms collect, e.g. {"Mat": 3, "Service": 4}.
+    detailed_rating: Mapping[str, int] = field(default_factory=dict[str, int])
     text: str | None = None
     published_at: datetime | None = None
     owner_reply_text: str | None = None

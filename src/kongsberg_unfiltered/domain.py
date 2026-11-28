@@ -23,12 +23,15 @@ class InteractionView:
     id: int
     business_id: int
     business_name: str
+    business_image_url: str | None
     category: str
     area_name: str
     platform: str
     rating: int | None
     reviewer_name: str | None
     reviewer_url: str | None
+    reviewer_photo_url: str | None
+    detailed_rating: dict[str, int]
     review_text: str | None
     reviewed_at: datetime | None
     reply_text: str
@@ -45,4 +48,5 @@ class BusinessView:
     category: str
     area_name: str
     address: str | None
+    image_url: str | None
     listing_urls: dict[str, str]

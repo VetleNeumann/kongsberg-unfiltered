@@ -94,6 +94,7 @@ class Listing(Base):
     longitude: Mapped[float | None]
     url: Mapped[str | None] = mapped_column(String(1000))
     review_count: Mapped[int | None] = mapped_column(Integer)
+    image_url: Mapped[str | None] = mapped_column(String(2000))
     reviews_fetched_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     raw: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)
 
@@ -119,7 +120,9 @@ class Interaction(Base):
     external_id: Mapped[str] = mapped_column(String(300))
     reviewer_name: Mapped[str | None] = mapped_column(String(300))
     reviewer_url: Mapped[str | None] = mapped_column(String(1000))
+    reviewer_photo_url: Mapped[str | None] = mapped_column(String(2000))
     rating: Mapped[int | None] = mapped_column(Integer, index=True)
+    detailed_rating: Mapped[dict[str, int]] = mapped_column(JSON, default=dict)
     review_text: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
     reply_text: Mapped[str] = mapped_column(Text)
