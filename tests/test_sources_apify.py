@@ -49,6 +49,10 @@ def test_review_without_text_keeps_owner_reply() -> None:
     assert record is not None
     assert record.text is None
     assert record.detailed_rating == {"Mat": 3, "Service": 4, "Stemning": 2}
+    assert record.review_context == {
+        "Måltidstype": "Lunsj",
+        "Pris per person": "200\u2013300\u00a0kr",
+    }
     assert record.owner_reply_text == "Takk for at du tok deg tid til å ikke skrive noe."
 
 

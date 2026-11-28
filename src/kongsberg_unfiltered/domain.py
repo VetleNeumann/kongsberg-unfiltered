@@ -32,6 +32,7 @@ class InteractionView:
     reviewer_url: str | None
     reviewer_photo_url: str | None
     detailed_rating: dict[str, int]
+    review_context: dict[str, str]
     review_text: str | None
     reviewed_at: datetime | None
     reply_text: str

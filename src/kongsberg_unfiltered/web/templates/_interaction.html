@@ -22,10 +22,13 @@
     <time class="dim">{{ i.reviewed_at | date }}</time>
   </div>
   {% if i.review_text %}<p>{{ i.review_text }}</p>{% endif %}
+  {% if i.review_context %}
+    <dl class="review-context">{% for label, value in i.review_context.items() %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
+  {% endif %}
   {% if i.detailed_rating %}
     <ul class="sub-ratings">{% for aspect, score in i.detailed_rating.items() %}<li>{{ aspect }}: {{ score }}</li>{% endfor %}</ul>
   {% endif %}
-  {% if not i.review_text and not i.detailed_rating %}<p class="dim"><em>(ingen tekst)</em></p>{% endif %}
+  {% if not i.review_text and not i.detailed_rating and not i.review_context %}<p class="dim"><em>(ingen tekst)</em></p>{% endif %}
 </blockquote>
 <blockquote class="reply">
   <div class="byline"><strong>Svar fra {{ i.business_name }}</strong>{% if i.replied_at %} <time class="dim">{{ i.replied_at | date }}</time>{% endif %}</div>

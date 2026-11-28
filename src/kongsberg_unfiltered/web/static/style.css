@@ -82,6 +82,9 @@ blockquote p { margin: .3rem 0 0; white-space: pre-line; }
 .byline { display: flex; gap: .6rem; align-items: baseline; font-size: .9rem; flex-wrap: wrap; }
 .stars { color: #d4a017; letter-spacing: .05em; }
 .reviewer-photo { width: 1.6rem; height: 1.6rem; border-radius: 50%; object-fit: cover; align-self: center; }
+.review-context { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .4rem 0 0; font-size: .9rem; }
+.review-context dt { font-weight: 600; font-size: .75rem; color: var(--dim); }
+.review-context dd { margin: 0; white-space: pre-line; }
 .sub-ratings { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; margin: .4rem 0 0; font-size: .9rem; }
 
 .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; font-size: .85rem; }

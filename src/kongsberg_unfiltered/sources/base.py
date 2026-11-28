@@ -53,6 +53,8 @@ class ReviewRecord:
     rating: int | None = None
     # Sub-ratings some Platforms collect, e.g. {"Mat": 3, "Service": 4}.
     detailed_rating: Mapping[str, int] = field(default_factory=dict[str, int])
+    # Visit details some Platforms collect, e.g. {"Måltidstype": "Lunsj"}.
+    review_context: Mapping[str, str] = field(default_factory=dict[str, str])
     text: str | None = None
     published_at: datetime | None = None
     owner_reply_text: str | None = None
