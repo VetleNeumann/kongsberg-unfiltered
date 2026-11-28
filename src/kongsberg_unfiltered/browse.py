@@ -62,6 +62,7 @@ class Browse:
             category=business.category,
             area_name=business.area_name,
             address=business.address,
+            image_url=next((lst.image_url for lst in business.listings if lst.image_url), None),
             listing_urls={lst.platform: lst.url for lst in business.listings if lst.url},
         )
         gems = self._views(_newest_first(_gems().where(Listing.business_id == business_id)))

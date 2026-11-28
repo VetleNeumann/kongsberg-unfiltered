@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% from "_interaction.html" import interaction_body %}
+{% from "_interaction.html" import interaction_body, business_avatar %}
 {% block title %}{{ business.name }} · Kongsberg Unfiltered{% endblock %}
 {% block content %}
 <section class="business-header">
-  <h1>{{ business.name }}</h1>
+  <div class="business-title">{{ business_avatar(business.name, business.image_url) }}<h1>{{ business.name }}</h1></div>
   <p class="dim">{{ business.category }} · {{ business.area_name }}{% if business.address %} · {{ business.address }}{% endif %}</p>
   <p>{% for platform, url in business.listing_urls.items() %}<a href="{{ url }}" rel="noopener noreferrer nofollow">{{ platform }} ↗</a> {% endfor %}</p>
 </section>

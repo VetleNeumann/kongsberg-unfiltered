@@ -85,6 +85,7 @@ class Ingest:
         listing.longitude = record.longitude
         listing.url = record.url
         listing.review_count = record.review_count
+        listing.image_url = record.image_url
         listing.raw = dict(record.raw)
 
     # -- reviews -----------------------------------------------------------------------------
@@ -176,7 +177,9 @@ class Ingest:
             totals.updated += 1
         existing.reviewer_name = record.reviewer_name
         existing.reviewer_url = record.reviewer_url
+        existing.reviewer_photo_url = record.reviewer_photo_url
         existing.rating = record.rating
+        existing.detailed_rating = dict(record.detailed_rating)
         existing.review_text = record.text
         existing.reviewed_at = record.published_at
         existing.reply_text = record.owner_reply_text

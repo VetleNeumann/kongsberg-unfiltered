@@ -51,6 +51,7 @@ def listing(
         name=name,
         platform_category=category,
         url=f"https://maps.example/{external_id}",
+        image_url=f"https://images.example/{external_id}.jpg",
         review_count=review_count,
     )
 
@@ -63,6 +64,7 @@ def review(
     rating: int = 1,
     text: str = "Elendig.",
     published_at: datetime | None = None,
+    detailed_rating: dict[str, int] | None = None,
 ) -> ReviewRecord:
     return ReviewRecord(
         platform="google",
@@ -70,6 +72,8 @@ def review(
         external_id=review_id,
         reviewer_name=f"Reviewer {review_id}",
         reviewer_url=f"https://maps.example/contrib/{review_id}",
+        reviewer_photo_url=f"https://images.example/reviewer/{review_id}.jpg",
+        detailed_rating=detailed_rating or {},
         rating=rating,
         text=text,
         published_at=published_at or datetime(2025, 1, 1, 12, 0),

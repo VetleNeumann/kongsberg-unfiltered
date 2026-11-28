@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import html
+import re
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
@@ -28,6 +30,17 @@ def _str(value: Any) -> str | None:
     return stripped or None
 
 
+_LINE_BREAK = re.compile(r"<br\s*/?>", re.IGNORECASE)
+
+
+def _text(value: Any) -> str | None:
+    """Review/reply text: Google sends line breaks as literal `<br>` and may escape entities."""
+    text = _str(value)
+    if text is None:
+        return None
+    return _str(html.unescape(_LINE_BREAK.sub("\n", text)))
+
+
 def _int(value: Any) -> int | None:
     if isinstance(value, bool):
         return None
@@ -48,6 +61,17 @@ def _datetime(value: Any) -> datetime | None:
         return None
 
 
+def _sub_ratings(value: Any) -> dict[str, int]:
+    if not isinstance(value, Mapping):
+        return {}
+    ratings: dict[str, int] = {}
+    for key, raw in value.items():  # pyright: ignore[reportUnknownVariableType]
+        score = _int(raw)
+        if isinstance(key, str) and score is not None:
+            ratings[key] = score
+    return ratings
+
+
 def parse_review(item: Mapping[str, Any]) -> ReviewRecord | None:
     """Normalise one item from `compass/google-maps-reviews-scraper`.
 
@@ -64,10 +88,12 @@ def parse_review(item: Mapping[str, Any]) -> ReviewRecord | None:
         external_id=review_id,
         reviewer_name=_str(item.get("name")),
         reviewer_url=_str(item.get("reviewerUrl")),
+        reviewer_photo_url=_str(item.get("reviewerPhotoUrl")),
         rating=_int(item.get("stars")),
-        text=_str(item.get("text")),
+        detailed_rating=_sub_ratings(item.get("reviewDetailedRating")),
+        text=_text(item.get("text")),
         published_at=_datetime(item.get("publishedAtDate")),
-        owner_reply_text=_str(item.get("responseFromOwnerText")),
+        owner_reply_text=_text(item.get("responseFromOwnerText")),
         owner_reply_at=_datetime(item.get("responseFromOwnerDate")),
         url=_str(item.get("reviewUrl")),
         raw=dict(item),
@@ -99,6 +125,7 @@ def parse_place(item: Mapping[str, Any]) -> ListingRecord | None:
         longitude=_float(location.get("lng")),
         url=_str(item.get("url")),
         review_count=_int(item.get("reviewsCount")),
+        image_url=_str(item.get("imageUrl")),
         raw=dict(item),
     )
 

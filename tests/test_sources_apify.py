@@ -23,6 +23,7 @@ def test_review_with_owner_reply_is_normalised() -> None:
     assert record.external_id == "rev-001"
     assert record.reviewer_name == "Kari Nordmann"
     assert record.reviewer_url == "https://www.google.com/maps/contrib/1001"
+    assert record.reviewer_photo_url == "https://lh3.googleusercontent.com/a/kari=s64"
     assert record.rating == 1
     assert record.text == "Pizzaen var kald og servitøren himlet med øynene."
     assert record.published_at == datetime(2025, 3, 14, 18, 22, 5, tzinfo=UTC)
@@ -47,6 +48,7 @@ def test_review_without_text_keeps_owner_reply() -> None:
 
     assert record is not None
     assert record.text is None
+    assert record.detailed_rating == {"Mat": 3, "Service": 4, "Stemning": 2}
     assert record.owner_reply_text == "Takk for at du tok deg tid til å ikke skrive noe."
 
 
@@ -74,3 +76,24 @@ def test_place_is_normalised() -> None:
 
 def test_place_without_id_is_skipped() -> None:
     assert parse_place(load("apify_google_places.json")[1]) is None
+
+
+def test_html_line_breaks_and_entities_become_plain_text() -> None:
+    item = {
+        **load("apify_google_reviews.json")[0],
+        "text": "Bra mat &amp; god stemning.<br>Kommer igjen!",
+        "responseFromOwnerText": "Hei Kari!<br><br>Tusen takk.<BR/>Med vennlig hilsen",
+    }
+
+    record = parse_review(item)
+
+    assert record is not None
+    assert record.text == "Bra mat & god stemning.\nKommer igjen!"
+    assert record.owner_reply_text == "Hei Kari!\n\nTusen takk.\nMed vennlig hilsen"
+
+
+def test_place_image_is_kept() -> None:
+    record = parse_place(load("apify_google_places.json")[0])
+
+    assert record is not None
+    assert record.image_url == "https://lh3.googleusercontent.com/p/pizzeria.jpg"

@@ -5,6 +5,7 @@
     "reviewId": "rev-001",
     "reviewerId": "1001",
     "reviewerUrl": "https://www.google.com/maps/contrib/1001",
+    "reviewerPhotoUrl": "https://lh3.googleusercontent.com/a/kari=s64",
     "name": "Kari Nordmann",
     "stars": 1,
     "text": "Pizzaen var kald og servitøren himlet med øynene.",
@@ -36,7 +37,8 @@
     "reviewId": "rev-003",
     "name": "Anonym",
     "stars": 2,
-    "text": null,
+    "text": "",
+    "reviewDetailedRating": { "Mat": 3, "Service": 4, "Stemning": 2, "Bogus": "x" },
     "publishedAtDate": "2025-05-01T12:00:00.000Z",
     "responseFromOwnerText": "Takk for at du tok deg tid til å ikke skrive noe.",
     "responseFromOwnerDate": "2025-05-02T08:00:00.000Z"

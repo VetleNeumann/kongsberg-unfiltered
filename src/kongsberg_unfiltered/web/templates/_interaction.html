@@ -1,22 +1,34 @@
+{% macro business_avatar(name, image_url) -%}
+{% if image_url %}<img class="avatar" src="{{ image_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% else %}<span class="avatar avatar-initial" aria-hidden="true">{{ name[:1] | upper }}</span>{% endif %}
+{%- endmacro %}
+
 {% macro interaction_body(i) -%}
 <div class="meta">
-  <a class="business" href="/bedrift/{{ i.business_id }}">{{ i.business_name }}</a>
-  <span class="dim">{{ i.category }} · {{ i.area_name }} · {{ i.platform }}</span>
+  {{ business_avatar(i.business_name, i.business_image_url) }}
+  <div>
+    <a class="business" href="/bedrift/{{ i.business_id }}">{{ i.business_name }}</a>
+    <div class="dim">{{ i.category }} · {{ i.area_name }} · {{ i.platform }}</div>
+  </div>
 </div>
 <blockquote class="review">
   <div class="byline">
     <span class="stars" aria-label="{{ i.rating }} av 5 stjerner">{{ i.rating | stars }}</span>
     {% if show_reviewer_names and i.reviewer_name %}
+      {% if i.reviewer_photo_url %}<img class="reviewer-photo" src="{{ i.reviewer_photo_url }}" alt="" loading="lazy" referrerpolicy="no-referrer">{% endif %}
       {% if i.reviewer_url %}<a href="{{ i.reviewer_url }}" rel="noopener noreferrer nofollow">{{ i.reviewer_name }}</a>{% else %}{{ i.reviewer_name }}{% endif %}
     {% else %}
       <span>Anmelder</span>
     {% endif %}
     <time class="dim">{{ i.reviewed_at | date }}</time>
   </div>
-  {% if i.review_text %}<p>{{ i.review_text }}</p>{% else %}<p class="dim"><em>(ingen tekst)</em></p>{% endif %}
+  {% if i.review_text %}<p>{{ i.review_text }}</p>{% endif %}
+  {% if i.detailed_rating %}
+    <ul class="sub-ratings">{% for aspect, score in i.detailed_rating.items() %}<li>{{ aspect }}: {{ score }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% if not i.review_text and not i.detailed_rating %}<p class="dim"><em>(ingen tekst)</em></p>{% endif %}
 </blockquote>
 <blockquote class="reply">
-  <div class="byline"><strong>Svar fra eier</strong> <time class="dim">{{ i.replied_at | date }}</time></div>
+  <div class="byline"><strong>Svar fra {{ i.business_name }}</strong>{% if i.replied_at %} <time class="dim">{{ i.replied_at | date }}</time>{% endif %}</div>
   <p>{{ i.reply_text }}</p>
 </blockquote>
 <div class="footer-row">
