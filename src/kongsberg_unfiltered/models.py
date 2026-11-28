@@ -127,6 +127,10 @@ class Interaction(Base):
     review_text: Mapped[str | None] = mapped_column(Text)
     reviewed_at: Mapped[datetime | None] = mapped_column(UTCDateTime, index=True)
     reply_text: Mapped[str] = mapped_column(Text)
+    # The Owner Reply as fetched in English. Google translates replies into the fetch language,
+    # so for a reply written in English this is the original and `reply_text` the translation.
+    reply_text_en: Mapped[str | None] = mapped_column(Text)
+    review_language: Mapped[str | None] = mapped_column(String(10))
     replied_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
     url: Mapped[str | None] = mapped_column(String(1000))
     raw: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

@@ -23,7 +23,18 @@ def interactions_query() -> Select[Interaction]:
     )
 
 
+def _replies(interaction: Interaction) -> tuple[str, str | None, str | None]:
+    """(shown reply, alternate reply, alternate's language)."""
+    norwegian, english = interaction.reply_text, interaction.reply_text_en
+    if not english or english.strip() == norwegian.strip():
+        return norwegian, None, None
+    if (interaction.review_language or "").startswith("en"):
+        return english, norwegian, "no"
+    return norwegian, english, "en"
+
+
 def to_view(interaction: Interaction) -> InteractionView:
+    reply, alternate, alternate_language = _replies(interaction)
     listing = interaction.listing
     business = listing.business
     return InteractionView(
@@ -42,7 +53,9 @@ def to_view(interaction: Interaction) -> InteractionView:
         review_context=dict(interaction.review_context or {}),
         review_text=interaction.review_text,
         reviewed_at=interaction.reviewed_at,
-        reply_text=interaction.reply_text,
+        reply_text=reply,
+        reply_alternate=alternate,
+        reply_alternate_language=alternate_language,
         replied_at=interaction.replied_at,
         url=interaction.url,
         verdict=interaction.verdict,

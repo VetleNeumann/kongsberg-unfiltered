@@ -56,6 +56,8 @@ class ReviewRecord:
     # Visit details some Platforms collect, e.g. {"Måltidstype": "Lunsj"}.
     review_context: Mapping[str, str] = field(default_factory=dict[str, str])
     text: str | None = None
+    # Language the Reviewer wrote in (e.g. "en"), when the Platform reports it.
+    review_language: str | None = None
     published_at: datetime | None = None
     owner_reply_text: str | None = None
     owner_reply_at: datetime | None = None
@@ -83,5 +85,7 @@ class ReviewSource(Protocol):
     ) -> list[ListingRecord]: ...
 
     def fetch_reviews(
-        self, listing_external_ids: Sequence[str], since: datetime | None
-    ) -> ReviewBatch: ...
+        self, listing_external_ids: Sequence[str], since: datetime | None, language: str = "no"
+    ) -> ReviewBatch:
+        """Fetch Reviews in `language`. Platforms translate text written in other languages."""
+        ...

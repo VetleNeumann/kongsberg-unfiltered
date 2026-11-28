@@ -240,3 +240,62 @@ def test_truncated_incremental_run_marks_no_listing_as_fetched(session: Session)
 
     # Counts cannot prove completeness for an incremental batch, so it is retried from NOW.
     assert source.review_calls[-1] == (("p1", "p2"), NOW)
+
+
+def english_setup(session: Session) -> tuple[Ingest, FakeSource]:
+    source = FakeSource(
+        listings={"kongsberg": [listing("p1", "Hotell")]},
+        reviews={
+            "p1": [
+                review("p1", "en1", text="Great stay", language="en", reply="Takk for oppholdet!"),
+                review("p1", "no1", text="Fint opphold", language="no", reply="Tusen tusen tusen"),
+            ]
+        },
+        english={
+            "p1": [
+                review("p1", "en1", language="en", reply="Thanks for staying with us!"),
+                review("p1", "no1", language="no", reply="A thousand thousand thousand"),
+                review("p1", "new", language="en", reply="Only in the English fetch"),
+            ]
+        },
+    )
+    ingest = Ingest(session, source)
+    ingest.discover(KONGSBERG, terms=["hotell"], max_per_term=50)
+    ingest.fetch_reviews([KONGSBERG], full=False, now=NOW)
+    return ingest, source
+
+
+def test_english_replies_are_stored_alongside_without_new_interactions(session: Session) -> None:
+    ingest, source = english_setup(session)
+
+    result = ingest.fetch_english_replies([KONGSBERG])
+
+    assert result.updated == 2
+    assert source.languages[-1] == "en"
+    assert len(Curation(session).queue(Verdict.UNREVIEWED)) == 2
+
+
+def test_english_review_shows_the_english_reply_first(session: Session) -> None:
+    ingest, _ = english_setup(session)
+    ingest.fetch_english_replies([KONGSBERG])
+
+    views = {v.review_text: v for v in Curation(session).queue(Verdict.UNREVIEWED)}
+
+    english = views["Great stay"]
+    assert (english.reply_text, english.reply_alternate) == (
+        "Thanks for staying with us!",
+        "Takk for oppholdet!",
+    )
+    norwegian = views["Fint opphold"]
+    assert (norwegian.reply_text, norwegian.reply_alternate) == (
+        "Tusen tusen tusen",
+        "A thousand thousand thousand",
+    )
+
+
+def test_without_english_fetch_there_is_no_alternate(session: Session) -> None:
+    english_setup(session)
+
+    views = Curation(session).queue(Verdict.UNREVIEWED)
+
+    assert all(v.reply_alternate is None for v in views)

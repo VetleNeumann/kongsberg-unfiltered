@@ -104,6 +104,7 @@ def parse_review(item: Mapping[str, Any]) -> ReviewRecord | None:
         detailed_rating=_sub_ratings(item.get("reviewDetailedRating")),
         review_context=_context(item.get("reviewContext")),
         text=_text(item.get("text")),
+        review_language=_str(item.get("originalLanguage")),
         published_at=_datetime(item.get("publishedAtDate")),
         owner_reply_text=_text(item.get("responseFromOwnerText")),
         owner_reply_at=_datetime(item.get("responseFromOwnerDate")),
@@ -211,7 +212,7 @@ class ApifySource:
         return [r for r in (parse_place(i) for i in items) if r is not None]
 
     def fetch_reviews(
-        self, listing_external_ids: Sequence[str], since: datetime | None
+        self, listing_external_ids: Sequence[str], since: datetime | None, language: str = "no"
     ) -> ReviewBatch:
         if not listing_external_ids:
             return ReviewBatch([])
@@ -219,7 +220,7 @@ class ApifySource:
             "placeIds": list(listing_external_ids),
             "maxReviews": 1_000_000,
             "reviewsSort": "newest",
-            "language": "no",
+            "language": language,
             "personalData": True,
         }
         if since is not None:

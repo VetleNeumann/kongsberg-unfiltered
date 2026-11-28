@@ -26,6 +26,7 @@ def test_review_with_owner_reply_is_normalised() -> None:
     assert record.reviewer_photo_url == "https://lh3.googleusercontent.com/a/kari=s64"
     assert record.rating == 1
     assert record.text == "Pizzaen var kald og servitøren himlet med øynene."
+    assert record.review_language == "no"
     assert record.published_at == datetime(2025, 3, 14, 18, 22, 5, tzinfo=UTC)
     assert record.owner_reply_text == (
         "Kjære Kari, øynene hans er sånn fra naturen. Pizzaen var varm da den forlot ovnen."
@@ -47,6 +48,7 @@ def test_review_without_text_keeps_owner_reply() -> None:
     record = parse_review(load("apify_google_reviews.json")[2])
 
     assert record is not None
+    assert record.review_language is None
     assert record.text is None
     assert record.detailed_rating == {"Mat": 3, "Service": 4, "Stemning": 2}
     assert record.review_context == {
