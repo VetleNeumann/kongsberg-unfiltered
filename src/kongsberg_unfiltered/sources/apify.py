@@ -7,7 +7,13 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewRecord, SourceError
+from kongsberg_unfiltered.sources.base import (
+    AreaQuery,
+    ListingRecord,
+    ReviewBatch,
+    ReviewRecord,
+    SourceError,
+)
 
 if TYPE_CHECKING:
     from apify_client import ApifyClient
@@ -117,7 +123,8 @@ class ApifySource:
         self._client = client
         self._max_charge_usd = max_charge_usd
 
-    def _run(self, actor_id: str, run_input: dict[str, Any]) -> list[dict[str, Any]]:
+    def _run(self, actor_id: str, run_input: dict[str, Any]) -> tuple[list[dict[str, Any]], bool]:
+        """Run an actor; return its items and whether it stopped at its charge limit."""
         run = self._client.actor(actor_id).call(
             run_input=run_input, max_total_charge_usd=self._max_charge_usd
         )
@@ -128,9 +135,15 @@ class ApifySource:
             detail = f": {run.status_message}" if run.status_message else ""
             msg = f"Apify actor {actor_id} finished with status {run.status}{detail}"
             raise SourceError(msg)
+        # A run that hits its charge limit (ours, or the account's remaining credit, which Apify
+        # applies silently) still ends SUCCEEDED, so compare spend against the limit.
+        limit = run.options.max_total_charge_usd if run.options else None
+        spent = run.usage_total_usd or 0
+        truncated = limit is not None and spent >= float(limit) * 0.99
         dataset = self._client.dataset(run.default_dataset_id)
         # apify-client types items as bare `dict`.
-        return list(dataset.iterate_items())  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+        items: list[dict[str, Any]] = list(dataset.iterate_items())  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
+        return items, truncated
 
     def discover(
         self, area: AreaQuery, terms: Sequence[str], max_per_term: int
@@ -152,14 +165,17 @@ class ApifySource:
             }
         else:
             run_input["locationQuery"] = area.location_query
-        items = self._run(PLACES_ACTOR, run_input)
+        items, truncated = self._run(PLACES_ACTOR, run_input)
+        if truncated:
+            msg = f"Discovery in {area.slug} stopped at the Apify charge limit; results incomplete"
+            raise SourceError(msg)
         return [r for r in (parse_place(i) for i in items) if r is not None]
 
     def fetch_reviews(
         self, listing_external_ids: Sequence[str], since: datetime | None
-    ) -> list[ReviewRecord]:
+    ) -> ReviewBatch:
         if not listing_external_ids:
-            return []
+            return ReviewBatch([])
         run_input: dict[str, Any] = {
             "placeIds": list(listing_external_ids),
             "maxReviews": 1_000_000,
@@ -169,5 +185,6 @@ class ApifySource:
         }
         if since is not None:
             run_input["reviewsStartDate"] = (since - SINCE_OVERLAP).date().isoformat()
-        items = self._run(REVIEWS_ACTOR, run_input)
-        return [r for r in (parse_review(i) for i in items) if r is not None]
+        items, truncated = self._run(REVIEWS_ACTOR, run_input)
+        records = [r for r in (parse_review(i) for i in items) if r is not None]
+        return ReviewBatch(records, truncated=truncated)

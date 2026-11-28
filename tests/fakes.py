@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewRecord
+from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewBatch, ReviewRecord
 
 if TYPE_CHECKING:
     from sqlalchemy.orm import Session
@@ -23,6 +23,9 @@ class FakeSource:
         default_factory=list[tuple[tuple[str, ...], datetime | None]]
     )
     platform: str = "google"
+    # Simulates a provider run cut short (e.g. by a spending cap): only the first `truncate_after`
+    # records are returned and the batch is flagged as truncated.
+    truncate_after: int | None = None
 
     def discover(
         self, area: AreaQuery, terms: Sequence[str], max_per_term: int
@@ -31,19 +34,24 @@ class FakeSource:
 
     def fetch_reviews(
         self, listing_external_ids: Sequence[str], since: datetime | None
-    ) -> list[ReviewRecord]:
+    ) -> ReviewBatch:
         self.review_calls.append((tuple(listing_external_ids), since))
-        return [r for lid in listing_external_ids for r in self.reviews.get(lid, [])]
+        records = [r for lid in listing_external_ids for r in self.reviews.get(lid, [])]
+        if self.truncate_after is None:
+            return ReviewBatch(records)
+        return ReviewBatch(records[: self.truncate_after], truncated=True)
 
 
-def listing(external_id: str, name: str, category: str | None = "Restaurant") -> ListingRecord:
+def listing(
+    external_id: str, name: str, category: str | None = "Restaurant", review_count: int = 10
+) -> ListingRecord:
     return ListingRecord(
         platform="google",
         external_id=external_id,
         name=name,
         platform_category=category,
         url=f"https://maps.example/{external_id}",
-        review_count=10,
+        review_count=review_count,
     )
 
 
