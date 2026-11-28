@@ -27,6 +27,8 @@ class ReviewsResult:
     new_interactions: int
     updated_interactions: int
     gone_interactions: int
+    # Listings left unfetched because the provider stopped early; the next run retries them.
+    incomplete_listings: int = 0
 
 
 class Ingest:
@@ -121,28 +123,32 @@ class Ingest:
             if not batch:
                 continue
             by_id = {lst.external_id: lst for lst in batch}
-            records = self._source.fetch_reviews(list(by_id), since)
+            result = self._source.fetch_reviews(list(by_id), since)
             seen: dict[int, set[str]] = {lst.id: set() for lst in batch}
-            for record in records:
+            for record in result.records:
                 listing = by_id.get(record.listing_external_id)
                 if listing is None:
                     continue
                 seen[listing.id].add(record.external_id)
                 self._upsert_interaction(listing, record, now, totals)
-            if full:
+            if full and not result.truncated:
                 for listing in batch:
                     # Nothing returned at all is far likelier a truncated or failed run than
                     # every Review vanishing, so only a non-empty result can retire Interactions.
                     if seen[listing.id]:
                         totals.gone += self._mark_gone(listing, seen[listing.id], now)
             for listing in batch:
-                listing.reviews_fetched_at = now
+                if _complete(listing, seen[listing.id], truncated=result.truncated, since=since):
+                    listing.reviews_fetched_at = now
+                else:
+                    totals.incomplete += 1
         self._session.commit()
         return ReviewsResult(
             listings=len(listings),
             new_interactions=totals.new,
             updated_interactions=totals.updated,
             gone_interactions=totals.gone,
+            incomplete_listings=totals.incomplete,
         )
 
     def _upsert_interaction(
@@ -188,8 +194,23 @@ class Ingest:
         return gone
 
 
+def _complete(listing: Listing, seen: set[str], *, truncated: bool, since: datetime | None) -> bool:
+    """Whether this batch fetched every Review of `listing` it asked for.
+
+    After a truncated run, only a from-scratch fetch can be proven complete, by having returned
+    at least as many Reviews as the Platform reports. An incremental batch cannot be checked, so
+    it is retried.
+    """
+    if not truncated:
+        return True
+    if since is not None:
+        return False
+    return len(seen) >= (listing.review_count or 0)
+
+
 @dataclass
 class _Totals:
     new: int = 0
     updated: int = 0
     gone: int = 0
+    incomplete: int = 0

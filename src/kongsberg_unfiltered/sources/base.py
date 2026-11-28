@@ -57,6 +57,15 @@ class ReviewRecord:
     raw: Mapping[str, Any] = field(default_factory=dict[str, Any])
 
 
+@dataclass(frozen=True)
+class ReviewBatch:
+    """Reviews from one provider request. `truncated` means the provider stopped early (e.g. a
+    spending cap), so the batch may be missing Reviews for some Listings."""
+
+    records: list[ReviewRecord]
+    truncated: bool = False
+
+
 class ReviewSource(Protocol):
     """A provider that can find Listings in an Area and fetch their Reviews."""
 
@@ -69,4 +78,4 @@ class ReviewSource(Protocol):
 
     def fetch_reviews(
         self, listing_external_ids: Sequence[str], since: datetime | None
-    ) -> list[ReviewRecord]: ...
+    ) -> ReviewBatch: ...

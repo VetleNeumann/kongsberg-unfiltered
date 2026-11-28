@@ -180,3 +180,63 @@ def test_full_refetch_returning_nothing_for_a_listing_marks_nothing_gone(session
 
     assert result.gone_interactions == 0
     assert len(Curation(session).queue(Verdict.UNREVIEWED)) == 1
+
+
+def test_truncated_run_only_marks_complete_listings_as_fetched(session: Session) -> None:
+    source = FakeSource(
+        listings={
+            "kongsberg": [
+                listing("p1", "Ferdig", review_count=1),
+                listing("p2", "Avkortet", review_count=2),
+            ]
+        },
+        reviews={"p1": [review("p1", "r1")], "p2": [review("p2", "r2"), review("p2", "r3")]},
+        truncate_after=2,  # p1 complete, p2 cut off after one of its two reviews
+    )
+    ingest = Ingest(session, source)
+    ingest.discover(KONGSBERG, terms=["restaurant"], max_per_term=50)
+
+    result = ingest.fetch_reviews([KONGSBERG], full=False, now=NOW)
+    source.truncate_after = None
+    ingest.fetch_reviews([KONGSBERG], full=False, now=LATER)
+
+    assert result.incomplete_listings == 1
+    # The cut-off Listing is fetched again in full, not incrementally from NOW.
+    assert source.review_calls[1:] == [(("p2",), None), (("p1",), NOW)]
+    assert len(Curation(session).queue(Verdict.UNREVIEWED)) == 3
+
+
+def test_truncated_full_refetch_marks_nothing_gone(session: Session) -> None:
+    source = FakeSource(
+        listings={"kongsberg": [listing("p1", "Pizzeria", review_count=2)]},
+        reviews={"p1": [review("p1", "r1"), review("p1", "r2")]},
+    )
+    ingest = Ingest(session, source)
+    ingest.discover(KONGSBERG, terms=["restaurant"], max_per_term=50)
+    ingest.fetch_reviews([KONGSBERG], full=False, now=NOW)
+
+    source.truncate_after = 1
+    result = ingest.fetch_reviews([KONGSBERG], full=True, now=LATER)
+
+    assert result.gone_interactions == 0
+    assert len(Curation(session).queue(Verdict.UNREVIEWED)) == 2
+
+
+def test_truncated_incremental_run_marks_no_listing_as_fetched(session: Session) -> None:
+    source = FakeSource(
+        listings={
+            "kongsberg": [listing("p1", "A", review_count=1), listing("p2", "B", review_count=1)]
+        },
+        reviews={"p1": [review("p1", "r1")], "p2": [review("p2", "r2")]},
+    )
+    ingest = Ingest(session, source)
+    ingest.discover(KONGSBERG, terms=["restaurant"], max_per_term=50)
+    ingest.fetch_reviews([KONGSBERG], full=False, now=NOW)
+
+    source.truncate_after = 1
+    ingest.fetch_reviews([KONGSBERG], full=False, now=LATER)
+    source.truncate_after = None
+    ingest.fetch_reviews([KONGSBERG], full=False, now=datetime(2026, 12, 10, tzinfo=UTC))
+
+    # Counts cannot prove completeness for an incremental batch, so it is retried from NOW.
+    assert source.review_calls[-1] == (("p1", "p2"), NOW)

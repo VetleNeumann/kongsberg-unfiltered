@@ -48,3 +48,7 @@ ingest, curation or browse code.
 - A full re-fetch only retires Interactions for Listings that returned at least one Review, so a
   truncated or failed run cannot wipe a Listing.
 - Actor pricing can change; the CLI estimates cost and asks for confirmation before each run.
+- A run that hits its charge limit still ends `SUCCEEDED`. Apify also silently lowers the limit to
+  the account's remaining credit (observed on the free plan). The adapter flags such runs as
+  truncated by comparing spend with the limit, and ingest then only marks Listings proven complete
+  as fetched, so the rest are retried in full.

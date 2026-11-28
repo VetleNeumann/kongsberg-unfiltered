@@ -151,6 +151,14 @@ def reviews(
             f"{result.new_interactions} new, {result.updated_interactions} updated, "
             f"{result.gone_interactions} gone Interactions."
         )
+        if result.incomplete_listings:
+            typer.secho(
+                f"Apify stopped at its charge limit (yours, or the account's remaining credit). "
+                f"{result.incomplete_listings} Listing(s) are incomplete and will be fetched in "
+                "full on the next run.",
+                fg=typer.colors.YELLOW,
+                err=True,
+            )
 
 
 @app.command()
