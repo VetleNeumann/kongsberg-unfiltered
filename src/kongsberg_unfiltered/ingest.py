@@ -22,6 +22,13 @@ class DiscoverResult:
 
 
 @dataclass(frozen=True)
+class EnglishRepliesResult:
+    updated: int
+    # The provider stopped early; re-running fills in the rest (it is idempotent).
+    truncated: bool
+
+
+@dataclass(frozen=True)
 class ReviewsResult:
     listings: int
     new_interactions: int
@@ -152,6 +159,33 @@ class Ingest:
             incomplete_listings=totals.incomplete,
         )
 
+    def fetch_english_replies(self, areas: Sequence[Area]) -> EnglishRepliesResult:
+        """Store the English version of known Owner Replies.
+
+        Never creates, retires or re-marks anything: it only fills in `reply_text_en`.
+        """
+        listings = self.listings_in(areas)
+        if not listings:
+            return EnglishRepliesResult(updated=0, truncated=False)
+        by_id = {lst.external_id: lst for lst in listings}
+        batch = self._source.fetch_reviews(list(by_id), None, language="en")
+        updated = 0
+        for record in batch.records:
+            listing = by_id.get(record.listing_external_id)
+            if listing is None or record.owner_reply_text is None:
+                continue
+            interaction = self._session.scalar(
+                select(Interaction).where(
+                    Interaction.listing_id == listing.id,
+                    Interaction.external_id == record.external_id,
+                )
+            )
+            if interaction is not None:
+                interaction.reply_text_en = record.owner_reply_text
+                updated += 1
+        self._session.commit()
+        return EnglishRepliesResult(updated=updated, truncated=batch.truncated)
+
     def _upsert_interaction(
         self, listing: Listing, record: ReviewRecord, now: datetime, totals: _Totals
     ) -> None:
@@ -182,6 +216,7 @@ class Ingest:
         existing.detailed_rating = dict(record.detailed_rating)
         existing.review_context = dict(record.review_context)
         existing.review_text = record.text
+        existing.review_language = record.review_language
         existing.reviewed_at = record.published_at
         existing.reply_text = record.owner_reply_text
         existing.replied_at = record.owner_reply_at

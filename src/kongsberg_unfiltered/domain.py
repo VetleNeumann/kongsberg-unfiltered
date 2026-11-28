@@ -35,7 +35,12 @@ class InteractionView:
     review_context: dict[str, str]
     review_text: str | None
     reviewed_at: datetime | None
+    # The reply most likely in the owner's own words: the English version for an English
+    # Review, otherwise the Norwegian one.
     reply_text: str
+    # The other language version, if fetched and different; its language ("en"/"no") alongside.
+    reply_alternate: str | None
+    reply_alternate_language: str | None
     replied_at: datetime | None
     url: str | None
     verdict: Verdict

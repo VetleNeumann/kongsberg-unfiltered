@@ -87,6 +87,8 @@ blockquote p { margin: .3rem 0 0; white-space: pre-line; }
 .review-context dd { margin: 0; white-space: pre-line; }
 .sub-ratings { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: 0; margin: .4rem 0 0; font-size: .9rem; }
 
+.alternate { margin-top: .4rem; font-size: .85rem; color: var(--dim); }
+.alternate summary { cursor: pointer; }
 .footer-row { display: flex; justify-content: space-between; align-items: center; margin-top: .5rem; font-size: .85rem; }
 .tag {
   display: inline-block; margin-right: .3rem; padding: .05rem .5rem; border-radius: 999px;

@@ -161,6 +161,39 @@ def reviews(
             )
 
 
+@app.command("english-replies")
+def english_replies(area: AreaOption = None, yes: YesOption = False) -> None:
+    """Fetch Owner Replies in English too, to show the original of replies written in English."""
+    settings = _settings()
+    chosen = _areas(area)
+    source = _source(settings)
+    engine = db.create_db_engine(settings.database_url)
+    with Session(engine) as session:
+        ingest = Ingest(session, source)
+        listings = ingest.listings_in(chosen)
+        if not listings:
+            typer.echo("No Listings in those Areas yet. Run `discover` first.")
+            raise typer.Exit(0)
+        _confirm_cost(
+            f"Fetch English Reviews for {len(listings)} Listing(s)",
+            sum(lst.review_count or 0 for lst in listings),
+            settings.usd_per_1k_reviews,
+            settings,
+            yes,
+        )
+        try:
+            result = ingest.fetch_english_replies(chosen)
+        except SourceError as error:
+            _fail(str(error))
+        typer.echo(f"Stored English versions of {result.updated} Owner Replies.")
+        if result.truncated:
+            typer.secho(
+                "Apify stopped at its charge limit; run the command again to fill in the rest.",
+                fg=typer.colors.YELLOW,
+                err=True,
+            )
+
+
 @app.command()
 def serve(
     curate: Annotated[bool, typer.Option(help="Enable curate mode at /kurater.")] = False,

@@ -261,3 +261,24 @@ def test_card_shows_review_context(make_client: ClientFactory, session: Session)
     assert "Lunsj" in page
     assert "Spesielle kostholdsbehov" in page
     assert "Dårlig service." in page
+
+
+def test_card_offers_the_other_reply_version(make_client: ClientFactory, session: Session) -> None:
+    from kongsberg_unfiltered.areas import Area
+    from kongsberg_unfiltered.ingest import Ingest
+
+    source = FakeSource(
+        listings={"kongsberg": [listing("p1", "Hotell")]},
+        reviews={"p1": [review("p1", "r1", language="en", reply="Takk for oppholdet!")]},
+        english={"p1": [review("p1", "r1", language="en", reply="Thanks for staying!")]},
+    )
+    seed(session, source)
+    Ingest(session, source).fetch_english_replies(
+        [Area(slug="kongsberg", name="Kongsberg", location_query="x")]
+    )
+    gem_first(Curation(session))
+
+    page = make_client().get("/").text
+
+    assert page.index("Thanks for staying!") < page.index("Takk for oppholdet!")
+    assert "Vis norsk versjon" in page

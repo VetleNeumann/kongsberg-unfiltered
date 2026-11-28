@@ -33,6 +33,12 @@
 <blockquote class="reply">
   <div class="byline"><strong>Svar fra {{ i.business_name }}</strong>{% if i.replied_at %} <time class="dim">{{ i.replied_at | date }}</time>{% endif %}</div>
   <p>{{ i.reply_text }}</p>
+  {% if i.reply_alternate %}
+    <details class="alternate">
+      <summary>Vis {{ "norsk" if i.reply_alternate_language == "no" else "engelsk" }} versjon</summary>
+      <p>{{ i.reply_alternate }}</p>
+    </details>
+  {% endif %}
 </blockquote>
 <div class="footer-row">
   <span class="tags">{% for tag in i.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</span>

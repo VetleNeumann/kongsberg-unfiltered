@@ -19,9 +19,12 @@ class FakeSource:
 
     listings: dict[str, list[ListingRecord]] = field(default_factory=dict[str, list[ListingRecord]])
     reviews: dict[str, list[ReviewRecord]] = field(default_factory=dict[str, list[ReviewRecord]])
+    # The same Reviews as fetched in English (replies translated where written in another language).
+    english: dict[str, list[ReviewRecord]] = field(default_factory=dict[str, list[ReviewRecord]])
     review_calls: list[tuple[tuple[str, ...], datetime | None]] = field(
         default_factory=list[tuple[tuple[str, ...], datetime | None]]
     )
+    languages: list[str] = field(default_factory=list[str])
     platform: str = "google"
     # Simulates a provider run cut short (e.g. by a spending cap): only the first `truncate_after`
     # records are returned and the batch is flagged as truncated.
@@ -33,8 +36,13 @@ class FakeSource:
         return list(self.listings.get(area.slug, []))
 
     def fetch_reviews(
-        self, listing_external_ids: Sequence[str], since: datetime | None
+        self, listing_external_ids: Sequence[str], since: datetime | None, language: str = "no"
     ) -> ReviewBatch:
+        self.languages.append(language)
+        if language == "en":
+            return ReviewBatch(
+                [r for lid in listing_external_ids for r in self.english.get(lid, [])]
+            )
         self.review_calls.append((tuple(listing_external_ids), since))
         records = [r for lid in listing_external_ids for r in self.reviews.get(lid, [])]
         if self.truncate_after is None:
@@ -66,6 +74,7 @@ def review(
     published_at: datetime | None = None,
     detailed_rating: dict[str, int] | None = None,
     review_context: dict[str, str] | None = None,
+    language: str | None = "no",
 ) -> ReviewRecord:
     return ReviewRecord(
         platform="google",
@@ -76,6 +85,7 @@ def review(
         reviewer_photo_url=f"https://images.example/reviewer/{review_id}.jpg",
         detailed_rating=detailed_rating or {},
         review_context=review_context or {},
+        review_language=language,
         rating=rating,
         text=text,
         published_at=published_at or datetime(2025, 1, 1, 12, 0),
