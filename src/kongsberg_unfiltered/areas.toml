@@ -3,56 +3,61 @@
 # Order matters: when two Areas overlap (Vestfossen lies inside Øvre Eiker), a Business keeps the
 # first Area that found it, so list the more specific Area first.
 #
-# location_query is resolved by the scrape provider to an OpenStreetMap boundary polygon.
+# location_query is resolved by the scrape provider through OpenStreetMap's Nominatim to a boundary
+# polygon. Use "<Name>, <county>, Norway" (check at https://nominatim.openstreetmap.org/); "<Name>
+# kommune, Norway" is NOT found. Places without a boundary in OSM (villages such as Vestfossen) use
+# point = [latitude, longitude] and radius_km instead.
 
 default_terms = ["restaurant", "kafé", "bar", "pizza", "gatekjøkken", "bakeri"]
 
 [[area]]
 slug = "vestfossen"
 name = "Vestfossen"
-location_query = "Vestfossen, Norway"
+location_query = "Vestfossen, Øvre Eiker, Norway"
+point = [59.7337, 9.8673]
+radius_km = 2.5
 
 [[area]]
 slug = "kongsberg"
 name = "Kongsberg"
-location_query = "Kongsberg kommune, Norway"
+location_query = "Kongsberg, Buskerud, Norway"
 
 [[area]]
 slug = "flesberg"
 name = "Flesberg"
-location_query = "Flesberg kommune, Norway"
+location_query = "Flesberg, Buskerud, Norway"
 
 [[area]]
 slug = "ovre-eiker"
 name = "Øvre Eiker"
-location_query = "Øvre Eiker kommune, Norway"
+location_query = "Øvre Eiker, Buskerud, Norway"
 
 [[area]]
 slug = "holmestrand"
 name = "Holmestrand"
-location_query = "Holmestrand kommune, Norway"
+location_query = "Holmestrand, Vestfold, Norway"
 
 [[area]]
 slug = "notodden"
 name = "Notodden"
-location_query = "Notodden kommune, Norway"
+location_query = "Notodden, Telemark, Norway"
 
 [[area]]
 slug = "midt-telemark"
 name = "Midt-Telemark"
-location_query = "Midt-Telemark kommune, Norway"
+location_query = "Midt-Telemark, Telemark, Norway"
 
 [[area]]
 slug = "siljan"
 name = "Siljan"
-location_query = "Siljan kommune, Norway"
+location_query = "Siljan, Telemark, Norway"
 
 [[area]]
 slug = "larvik"
 name = "Larvik"
-location_query = "Larvik kommune, Norway"
+location_query = "Larvik, Vestfold, Norway"
 
 [[area]]
 slug = "skien"
 name = "Skien"
-location_query = "Skien kommune, Norway"
+location_query = "Skien, Telemark, Norway"

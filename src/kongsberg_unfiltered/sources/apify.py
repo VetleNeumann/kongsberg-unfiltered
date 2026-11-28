@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 from typing import TYPE_CHECKING, Any
 
-from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewRecord
+from kongsberg_unfiltered.sources.base import AreaQuery, ListingRecord, ReviewRecord, SourceError
 
 if TYPE_CHECKING:
     from apify_client import ApifyClient
@@ -123,10 +123,11 @@ class ApifySource:
         )
         if run is None:
             msg = f"Apify actor {actor_id} did not return a run"
-            raise RuntimeError(msg)
+            raise SourceError(msg)
         if run.status != "SUCCEEDED":
-            msg = f"Apify actor {actor_id} finished with status {run.status}"
-            raise RuntimeError(msg)
+            detail = f": {run.status_message}" if run.status_message else ""
+            msg = f"Apify actor {actor_id} finished with status {run.status}{detail}"
+            raise SourceError(msg)
         dataset = self._client.dataset(run.default_dataset_id)
         # apify-client types items as bare `dict`.
         return list(dataset.iterate_items())  # pyright: ignore[reportUnknownMemberType, reportUnknownArgumentType]
@@ -134,18 +135,24 @@ class ApifySource:
     def discover(
         self, area: AreaQuery, terms: Sequence[str], max_per_term: int
     ) -> list[ListingRecord]:
-        items = self._run(
-            PLACES_ACTOR,
-            {
-                "searchStringsArray": list(terms),
-                "locationQuery": area.location_query,
-                "maxCrawledPlacesPerSearch": max_per_term,
-                "language": "no",
-                "maxReviews": 0,
-                "maxImages": 0,
-                "skipClosedPlaces": False,
-            },
-        )
+        run_input: dict[str, Any] = {
+            "searchStringsArray": list(terms),
+            "maxCrawledPlacesPerSearch": max_per_term,
+            "language": "no",
+            "maxReviews": 0,
+            "maxImages": 0,
+            "skipClosedPlaces": False,
+        }
+        if area.point is not None:
+            latitude, longitude = area.point
+            run_input["customGeolocation"] = {
+                "type": "Point",
+                "coordinates": [longitude, latitude],  # GeoJSON order
+                "radiusKm": area.radius_km or 2,
+            }
+        else:
+            run_input["locationQuery"] = area.location_query
+        items = self._run(PLACES_ACTOR, run_input)
         return [r for r in (parse_place(i) for i in items) if r is not None]
 
     def fetch_reviews(

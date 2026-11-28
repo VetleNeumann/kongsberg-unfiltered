@@ -14,6 +14,13 @@ class AreaQuery:
 
     slug: str
     location_query: str
+    # (latitude, longitude) and radius, for places with no boundary polygon. Overrides the query.
+    point: tuple[float, float] | None = None
+    radius_km: float | None = None
+
+
+class SourceError(RuntimeError):
+    """The provider could not complete a request (bad input, failed run, ...)."""
 
 
 @dataclass(frozen=True)
